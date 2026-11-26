@@ -88,6 +88,23 @@ select = ["ALL"]
 fixable = ["ALL"]
 
 ignore = [
+    # ruff format owns these: the formatter adds and removes commas, quotes,
+    # indentation and docstring elements, so the linter must not fight it.
+    "COM812", # Missing-trailing-comma
+    "COM819", # Prohibited-trailing-comma
+    "D203",   # One-blank-line-before-class (D203) and no-blank-line-before-class (D211) are incompatible
+    "D206",   # Docstring-tab-indentation
+    "D300",   # Triple-single-quotes
+    "E111",   # Indentation-with-invalid-multiple (preview only)
+    "E114",   # Indentation-with-invalid-multiple-comment (preview only)
+    "E117",   # Over-indented (preview only)
+    "Q000",   # Bad-quotes-inline-string
+    "Q001",   # Bad-quotes-multiline-string
+    "Q002",   # Bad-quotes-docstring
+    "Q003",   # Avoidable-escaped-quote
+    "Q004",   # Unnecessary-escaped-quote
+    "W191",   # Tab-indentation
+
     "CPY001", # Missing copyright notice at top of file
     "D100",   # Missing docstring in public module
     "D101",   # Missing docstring in public class
@@ -96,7 +113,6 @@ ignore = [
     "D104",   # Missing docstring in public package
     "D105",   # Missing docstring in magic method
     "D107",   # Missing docstring in __init__ - prefer doc for class
-    "D203",   # One-blank-line-before-class (D203) and no-blank-line-before-class (D211) are incompatible
     "D213",   # Multi-line-summary-first-line (D212) and multi-line-summary-second-line (D213) are incompatible
     "DTZ",    # The use of `datetime` without `tzinfo` argument is not allowed - one tz zone
     "EM101",  # Exception must not use a string literal, assign to variable first - don't like many exceptions
