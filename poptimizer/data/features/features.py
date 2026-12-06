@@ -28,6 +28,7 @@ class NumFeat(StrEnum):
     MOEX10 = auto()
     IMOEX2 = auto()
     RVI = auto()
+    RGBITR = auto()
     RUGBITR1Y = auto()
     RUGBITR3Y = auto()
     RUGBITR5Y = auto()

@@ -27,6 +27,7 @@ class NumFeatures(BaseModel):
     moex10: bool
     imoex2: bool
     rvi: bool
+    rgbitr: bool
     rugbitr1y: bool
     rugbitr3y: bool
     rugbitr5y: bool

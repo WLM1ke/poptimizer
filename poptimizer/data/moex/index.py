@@ -22,6 +22,7 @@ INDEXES: Final = {
     domain.Ticker("MOEX10"): None,
     IMOEX2: domain.Ticker("IMOEX"),
     RVI: None,
+    domain.Ticker("RGBITR"): None,
     RUGBITR1Y: None,
     domain.Ticker("RUGBITR3Y"): None,
     domain.Ticker("RUGBITR5Y"): None,
