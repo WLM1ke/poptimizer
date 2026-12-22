@@ -21,8 +21,8 @@ class FSMSystem:
 
     async def start(self, *graphs: graph.Graph) -> None:
         async with asyncio.TaskGroup() as tg:
-            for graph in graphs:
-                tg.create_task(self._loop(graph, self._dispatcher.new_inbox()))
+            for fsm_graph in graphs:
+                tg.create_task(self._loop(fsm_graph, self._dispatcher.new_inbox()))
 
             start_event = fsm.AppStarted()
             self._lgr.info(f"Sending {start_event}")
