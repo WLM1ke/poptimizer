@@ -9,6 +9,7 @@ from pydantic import (
     NonNegativeFloat,
     PositiveFloat,
     PositiveInt,
+    field_validator,
     model_validator,
 )
 from scipy import stats
@@ -26,6 +27,7 @@ _INITIAL_MINIMAL_RETURNS_DAYS: Final = datasets.Days(
 _PARENT_COUNT: Final = 2
 _OPTIMAL_ACCEPTANCE_RATE: Final = 0.234
 MINIMAL_TEST_DAYS: Final = 2
+_TEST_DAYS_DELTA_EPSILON: Final = 1e-9
 
 
 def random_model_uid() -> domain.UID:
@@ -103,7 +105,8 @@ class Evolution(domain.Entity):
     tickers: domain.Tickers = Field(default_factory=tuple)
     forecast_days: PositiveInt = 1
     cnt: PositiveInt = 1
-    test_days: float = Field(default=2, ge=MINIMAL_TEST_DAYS)
+    test_days: int = Field(default=consts.INITIAL_TEST_DAYS, ge=MINIMAL_TEST_DAYS)
+    test_days_delta: FiniteFloat = 0
     minimal_returns_days: int = _INITIAL_MINIMAL_RETURNS_DAYS
     step: PositiveInt = 1
     alfa: FiniteFloat = 0
@@ -111,10 +114,19 @@ class Evolution(domain.Entity):
     previous_model: domain.UID = Field(default_factory=random_model_uid, min_length=1)
     radius: PositiveFloat = Field(default=1, ge=1)
 
+    @field_validator("test_days", mode="before")
+    @classmethod
+    def _truncate_legacy_test_days(cls, value: object) -> object:
+        return int(value) if isinstance(value, float) else value
+
     def init_day(
         self,
         port: portfolio.Portfolio,
     ) -> None:
+        step = _test_days_delta_direction(self.test_days_delta)
+        self.test_days = max(MINIMAL_TEST_DAYS, self.test_days + step)
+        self.test_days_delta = 0
+
         self.day = port.day
         self.tickers = port.tickers
         self.forecast_days = port.forecast_days
@@ -134,7 +146,7 @@ class Evolution(domain.Entity):
         self.radius -= (1 - _OPTIMAL_ACCEPTANCE_RATE) / _OPTIMAL_ACCEPTANCE_RATE / self.cnt
 
         if self.radius < 1:
-            self.test_days += 1 - self.radius
+            self.test_days_delta += 1 - self.radius
             self.radius = 1
 
 
@@ -157,11 +169,11 @@ async def is_accepted(
 ) -> bool:
     if results.is_low_return() and results.alfa < evolution.alfa:
         ctx.info(f"{model} rejected with {results} - low alfa")
-        evolution.test_days += 1
+        evolution.test_days_delta += 1
 
         return False
 
-    evolution.test_days = max(MINIMAL_TEST_DAYS, evolution.test_days - consts.P_VALUE / (1 - consts.P_VALUE))
+    evolution.test_days_delta -= consts.P_VALUE / (1 - consts.P_VALUE)
 
     llh_p = _probability(results.llh, evolution.llh)
 
@@ -185,3 +197,10 @@ def _probability(target: list[float], base: list[float]) -> float:
             alternative="less",
         ).pvalue,
     )
+
+
+def _test_days_delta_direction(delta: float) -> int:
+    if abs(delta) <= _TEST_DAYS_DELTA_EPSILON:
+        return 0
+
+    return 1 if delta > 0 else -1
