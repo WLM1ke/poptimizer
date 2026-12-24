@@ -1,17 +1,26 @@
 import json
 import re
-from typing import Final, cast
+from typing import Annotated, Final, cast
 
 import aiofiles
-from pydantic import Field, ValidationError
+from pydantic import BeforeValidator, Field, ValidationError
 
 from poptimizer.core import consts, domain, errors, fsm
 from poptimizer.data.div import raw
+from poptimizer.evolve.models import evolve
 from poptimizer.portfolio.models import portfolio
 from poptimizer.portfolio.models.settings import Settings
 
 _DUMP: Final = consts.ROOT / "dump" / "dividends.json"
 _EXCLUDE_MOVED_IN: Final = "5.0.0"
+_TEST_DAYS_TRUNCATED_IN: Final = "5.1.0"
+
+
+def _truncate_legacy_test_days(value: object) -> object:
+    if isinstance(value, float):
+        return int(value)
+
+    return value
 
 
 class Portfolio(domain.Entity):
@@ -20,10 +29,22 @@ class Portfolio(domain.Entity):
     exclude: set[domain.Ticker] = Field(default_factory=set[domain.Ticker])
 
 
+class Evolution(evolve.Evolution):
+    """The pre-cut stored shape — read only, so fractional test days can still be migrated."""
+
+    test_days: Annotated[int, BeforeValidator(_truncate_legacy_test_days)] = Field(
+        default=consts.INITIAL_TEST_DAYS,
+        ge=evolve.MINIMAL_TEST_DAYS,
+    )
+
+
 class Client:
     async def migrate(self, ctx: fsm.Ctx, last_version: str) -> None:
         if _normalized_ver(last_version) < _normalized_ver(_EXCLUDE_MOVED_IN):
             await _move_exclude_to_settings(ctx)
+
+        if _normalized_ver(last_version) < _normalized_ver(_TEST_DAYS_TRUNCATED_IN):
+            await _truncate_test_days(ctx)
 
     async def ensure_dividends(self, ctx: fsm.Ctx) -> None:
         match [div async for div in ctx.get_all(raw.DivRaw)]:
@@ -39,6 +60,11 @@ async def _move_exclude_to_settings(ctx: fsm.Ctx) -> None:
     settings.exclude |= old.exclude
 
     await ctx.get_for_update(portfolio.Portfolio)
+
+
+async def _truncate_test_days(ctx: fsm.Ctx) -> None:
+    evolution = await ctx.get_for_update(Evolution)
+    ctx.info("Legacy test days truncated - %d", evolution.test_days)
 
 
 async def _restore_dividends(ctx: fsm.Ctx) -> None:
