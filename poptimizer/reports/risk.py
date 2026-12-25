@@ -24,13 +24,13 @@ async def prepare_cum_returns(repo: uow.Repo, months: int) -> pd.DataFrame:
     if len(fund.rows) <= months:
         raise errors.DomainError("too many months")
 
-    cum_return = [(fund.rows[-months - 1].day, 1.0)]
+    cum_return = [(pd.Timestamp(fund.rows[-months - 1].day), 1.0)]
     for lag in reversed(range(1, months + 1)):
         prev_row = fund.rows[-lag - 1]
         row = fund.rows[-lag]
         cum_return.append(
             (
-                row.day,
+                pd.Timestamp(row.day),
                 cum_return[-1][1] * row.pre_inflow_value / prev_row.value,
             ),
         )
