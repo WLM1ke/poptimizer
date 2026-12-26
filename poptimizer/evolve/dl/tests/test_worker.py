@@ -5,12 +5,12 @@ from poptimizer.evolve.dl import pool, worker
 
 
 def _check_lock_worker(_: int, _second: int) -> bool:
-    worker._set_tqdm_thread_lock()  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
+    worker._set_tqdm_thread_lock()  # noqa: SLF001
 
     with tqdm.tqdm(total=1):
         pass
 
-    return not hasattr(tqdm.std.TqdmDefaultWriteLock, "mp_lock")  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+    return not hasattr(tqdm.std.TqdmDefaultWriteLock, "mp_lock")  # ty: ignore[missing-attribute]
 
 
 async def test_worker_never_creates_tqdm_mp_lock() -> None:

@@ -18,7 +18,7 @@ class _FakeCtx:
 
 
 def _ctx(ctx: _FakeCtx) -> fsm.Ctx:
-    return cast("fsm.Ctx", ctx)  # pyright: ignore[reportInvalidCast]
+    return cast("fsm.Ctx", ctx)
 
 
 def _evolution(  # noqa: PLR0913

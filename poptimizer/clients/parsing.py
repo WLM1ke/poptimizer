@@ -3,11 +3,11 @@ from typing import cast
 
 from lxml import etree, html
 
-type Element = etree._Element  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
+type Element = etree._Element  # noqa: SLF001
 
 
 def xpath_elements(page: str, path: str) -> list[Element]:
-    tree = html.document_fromstring(page)  # pyright: ignore[reportUnknownMemberType]
+    tree = html.document_fromstring(page)
     return cast("list[Element]", tree.xpath(path))
 
 

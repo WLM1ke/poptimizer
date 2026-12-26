@@ -38,7 +38,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.40.2",
+    "ty>=1.5.0",
     "pytest>=8.3.2",
     "pytest-cov>=5.0.0",
     "ruff>=0.16.3",
@@ -49,22 +49,14 @@ dev = [
     "types-tqdm>=4.70.0.20261106",
 ]
 
-[tool.basedpyright]
+[tool.ty.environment]
+python-version = "3.15"
+
+[tool.ty.src]
 include = ["poptimizer"]
-pythonVersion = "3.15"
-typeCheckingMode = "all"
-failOnWarnings = true
-# In "all" mode a bare `# type: ignore` is inert: every suppression must name its rule.
-enableTypeIgnoreComments = false
-# Every finding was an intentional discarded result (tg.create_task, net.train, plt.*), so the
-# rule would only add `_ =` noise; reportUnusedCoroutine still catches a missing `await`.
-reportUnusedCallResult = "none"
-# An inferred `self.x = value` is not annotated; the enabled
-# reportIncompatibleUnannotatedOverride still catches a subclass that changes its type.
-reportUnannotatedClassAttribute = "none"
-# Explicit @override markers are not required; reportIncompatibleMethodOverride still
-# checks every real override's signature.
-reportImplicitOverride = "none"
+
+[tool.ty.analysis]
+respect-type-ignore-comments = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

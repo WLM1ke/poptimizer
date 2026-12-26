@@ -47,11 +47,11 @@ def test_job_and_result_are_frozen() -> None:
     )
 
     with pytest.raises(ValidationError):
-        job.evolution = evolve.Evolution(uid=evolve.random_model_uid())
+        job.evolution = evolve.Evolution(uid=evolve.random_model_uid())  # ty: ignore[invalid-assignment]
     with pytest.raises(ValidationError):
-        result.duration = 2.0
+        result.duration = 2.0  # ty: ignore[invalid-assignment]
     with pytest.raises(ValidationError):
-        result.forecast = training.Forecast(mean=[[0.02]], cov=[[0.0004]])
+        result.forecast = training.Forecast(mean=[[0.02]], cov=[[0.0004]])  # ty: ignore[invalid-assignment]
 
 
 def test_job_pickle_round_trip() -> None:

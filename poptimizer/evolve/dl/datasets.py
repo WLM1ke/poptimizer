@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 
 def _from_numpy(array: NDArray[np.float32]) -> torch.Tensor:
-    return torch.from_numpy(array)  # pyright: ignore[reportUnknownMemberType]
+    return torch.from_numpy(array)
 
 
 class Days(BaseModel):
@@ -57,18 +57,18 @@ class TickerTrainDataSet(data.Dataset[TrainBatch]):
     def __len__(self) -> int:
         return self._len
 
-    def __getitem__(self, n: int) -> TrainBatch:
+    def __getitem__(self, index: int) -> TrainBatch:
         emb_seq_feat = torch.tensor([], dtype=torch.long)
         if len(self._emb_seq_feat):
-            emb_seq_feat = self._emb_seq_feat[:, n : n + self._history]
+            emb_seq_feat = self._emb_seq_feat[:, index : index + self._history]
         if self._lag_feat is not None:
             emb_seq_feat = torch.cat((emb_seq_feat, self._lag_feat), dim=0)
 
         return TrainBatch(
-            num_feat=self._num_feat[:, n : n + self._history],
+            num_feat=self._num_feat[:, index : index + self._history],
             emb_feat=self._emb_feat,
             emb_seq_feat=emb_seq_feat,
-            labels=self._labels[n].reshape(-1),
+            labels=self._labels[index].reshape(-1),
         )
 
 
@@ -104,8 +104,8 @@ class TickerTestDataSet(data.Dataset[TestBatch]):
     def __len__(self) -> int:
         return self._len
 
-    def __getitem__(self, n: int) -> TestBatch:
-        start = self._start + n
+    def __getitem__(self, index: int) -> TestBatch:
+        start = self._start + index
 
         emb_seq_feat = torch.tensor([], dtype=torch.long)
         if len(self._emb_seq_feat):
@@ -150,8 +150,8 @@ class TickerForecastDataSet(data.Dataset[ForecastBatch]):
     def __len__(self) -> int:
         return 1
 
-    def __getitem__(self, n: int) -> ForecastBatch:
-        start = self._start + n
+    def __getitem__(self, index: int) -> ForecastBatch:
+        start = self._start + index
 
         emb_seq_feat = torch.tensor([], dtype=torch.long)
         if len(self._emb_seq_feat):
