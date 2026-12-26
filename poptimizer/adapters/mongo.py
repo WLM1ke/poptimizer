@@ -19,7 +19,7 @@ _VER: Final = "ver"
 _UID: Final = "uid"
 _MIN_DURATION: Final = 1e-9
 
-type MongoDocument = dict[str, Any]  # pyright: ignore[reportExplicitAny]
+type MongoDocument = dict[str, Any]
 type MongoClient = pymongo.AsyncMongoClient[MongoDocument]
 type MongoDatabase = database.AsyncDatabase[MongoDocument]
 type MongoCollection = collection.AsyncCollection[MongoDocument]

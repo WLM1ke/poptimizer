@@ -44,10 +44,14 @@ class Client:
         start_day: domain.Day | None,
         end_day: domain.Day,
     ) -> list[index.Row]:
+        start: str | None = None
+        if start_day is not None:
+            start = str(start_day)
+
         async with http.wrap_err(f"can't download {index} data"):
             json = await aiomoex.get_market_candles(
                 session=self._http_client,
-                start=start_day and str(start_day),
+                start=start,
                 end=str(end_day),
                 interval=24,
                 security=ticker,
@@ -93,10 +97,14 @@ class Client:
         start_day: domain.Day | None,
         end_day: domain.Day,
     ) -> list[quotes.Row]:
+        start: str | None = None
+        if start_day is not None:
+            start = str(start_day)
+
         async with http.wrap_err(f"can't download {ticker} data"):
             json = await aiomoex.get_market_candles(
                 session=self._http_client,
-                start=start_day and str(start_day),
+                start=start,
                 end=str(end_day),
                 interval=24,
                 security=ticker,

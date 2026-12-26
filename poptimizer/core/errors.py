@@ -54,5 +54,5 @@ async def suppress_poptimizer(warner: Warner, log_msg: str) -> AsyncGenerator[No
     try:
         yield
     except* POError as err:
-        tb.print_exception(err, colorize=True)  # pyright: ignore[reportCallIssue]
+        tb.print_exception(err, colorize=True)  # ty: ignore[no-matching-overload]
         warner.warning(f"{log_msg} - {get_root_poptimizer_error(err)}")

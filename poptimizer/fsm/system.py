@@ -77,7 +77,7 @@ class FSMSystem:
                 return await action(ctx)
 
             # suppress_poptimizer turns a POError into a normal exit, so this sleep is reachable.
-            await asyncio.sleep(delay.total_seconds())  # pyright: ignore[reportUnreachable]
+            await asyncio.sleep(delay.total_seconds())
             delay = _next_delay(delay)
 
 

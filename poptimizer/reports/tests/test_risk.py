@@ -32,7 +32,7 @@ class _FakeRepo:
 
 
 def _repo(fake: _FakeRepo) -> uow.Repo:
-    return cast("uow.Repo", fake)  # pyright: ignore[reportInvalidCast]
+    return cast("uow.Repo", fake)
 
 
 def _fund() -> funds.Fund:

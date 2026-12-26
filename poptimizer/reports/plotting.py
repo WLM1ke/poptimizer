@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 
 def figure(figsize: tuple[float, float]) -> None:
-    plt.figure(figsize=figsize)  # pyright: ignore[reportUnknownMemberType]
+    plt.figure(figsize=figsize)
 
 
 def subplots(nrows: int, ncols: int, *, figsize: tuple[float, float]) -> tuple[Figure, Axes]:
@@ -34,19 +34,19 @@ def scatter(  # noqa: PLR0913
     cmap: str,
     alpha: float,
 ) -> PathCollection:
-    return plt.scatter(x, y, c=c, s=s, cmap=cmap, alpha=alpha)  # pyright: ignore[reportUnknownMemberType]
+    return plt.scatter(x, y, c=c, s=s, cmap=cmap, alpha=alpha)
 
 
 def colorbar(mappable: PathCollection, *, label: str) -> None:
-    plt.colorbar(mappable, label=label)  # pyright: ignore[reportUnknownMemberType]
+    plt.colorbar(mappable, label=label)
 
 
 def xlabel(label: str) -> None:
-    plt.xlabel(label)  # pyright: ignore[reportUnknownMemberType]
+    plt.xlabel(label)
 
 
 def ylabel(label: str) -> None:
-    plt.ylabel(label)  # pyright: ignore[reportUnknownMemberType]
+    plt.ylabel(label)
 
 
 def grid(  # noqa: PLR0913
@@ -58,35 +58,35 @@ def grid(  # noqa: PLR0913
     alpha: float = 0.3,
     linestyle: str = "-",
 ) -> None:
-    plt.grid(visible=visible, which=which, lw=lw, c=c, alpha=alpha, linestyle=linestyle)  # pyright: ignore[reportUnknownMemberType]
+    plt.grid(visible=visible, which=which, lw=lw, c=c, alpha=alpha, linestyle=linestyle)
 
 
 def show() -> None:
-    plt.show()  # pyright: ignore[reportUnknownMemberType]
+    plt.show()
 
 
 def tick_params(*, bottom: bool, top: bool, left: bool, right: bool) -> None:
-    plt.tick_params(bottom=bottom, top=top, left=left, right=right)  # pyright: ignore[reportUnknownMemberType]
+    plt.tick_params(bottom=bottom, top=top, left=left, right=right)
 
 
 def plot(values: NDArray[np.float64]) -> None:
-    plt.plot(values)  # pyright: ignore[reportUnknownMemberType]
+    plt.plot(values)
 
 
 def yticks(*, fontsize: int) -> None:
-    plt.yticks(fontsize=fontsize)  # pyright: ignore[reportUnknownMemberType]
+    plt.yticks(fontsize=fontsize)
 
 
 def xticks(locations: Sequence[int], labels: Sequence[str], *, fontsize: int) -> None:
-    plt.xticks(locations, labels, fontsize=fontsize)  # pyright: ignore[reportUnknownMemberType]
+    plt.xticks(locations, labels, fontsize=fontsize)
 
 
 def legend(labels: Sequence[str], *, fontsize: int, frameon: bool) -> None:
-    plt.legend(labels, fontsize=fontsize, frameon=frameon)  # pyright: ignore[reportUnknownMemberType]
+    plt.legend(labels, fontsize=fontsize, frameon=frameon)
 
 
 def savefig(file: BytesIO, *, dpi: int, file_format: str = "png", transparent: bool = True) -> None:
-    plt.savefig(file, dpi=dpi, format=file_format, transparent=transparent)  # pyright: ignore[reportUnknownMemberType]
+    plt.savefig(file, dpi=dpi, format=file_format, transparent=transparent)
 
 
 def pie(  # noqa: PLR0913
@@ -98,7 +98,7 @@ def pie(  # noqa: PLR0913
     counterclock: bool,
     labeldistance: float,
 ) -> list[Text]:
-    _, texts = ax.pie(  # pyright: ignore[reportUnknownVariableType]
+    _, texts = ax.pie(
         values,
         labels=labels,
         startangle=startangle,
@@ -110,4 +110,4 @@ def pie(  # noqa: PLR0913
 
 
 def setp(texts: Sequence[Text], *, size: int) -> None:
-    plt.setp(texts, size=size)  # pyright: ignore[reportUnknownMemberType]
+    plt.setp(texts, size=size)

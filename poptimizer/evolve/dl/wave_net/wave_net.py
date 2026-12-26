@@ -66,7 +66,7 @@ class Net(torch.nn.Module):
         dist = cast("MixtureSameFamily", self(num_feat, emb_feat, emb_seq_feat))
 
         try:
-            return dist.log_prob(labels).mean()  # pyright: ignore[reportUnknownMemberType]
+            return dist.log_prob(labels).mean()
         except ValueError as err:
             raise errors.DomainError("error in categorical distribution") from err
 
@@ -81,7 +81,7 @@ class Net(torch.nn.Module):
         dist = cast("MixtureSameFamily", self(num_feat, emb_feat, emb_seq_feat))
 
         try:
-            llh = dist.log_prob(labels).mean()  # pyright: ignore[reportUnknownMemberType]
+            llh = dist.log_prob(labels).mean()
         except ValueError as err:
             raise errors.DomainError("error in categorical distribution") from err
 

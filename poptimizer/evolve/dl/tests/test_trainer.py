@@ -78,7 +78,7 @@ class _FakeCtx:
 
 
 def _ctx(fake: _FakeCtx) -> fsm.Ctx:
-    return cast("fsm.Ctx", fake)  # pyright: ignore[reportInvalidCast]
+    return cast("fsm.Ctx", fake)
 
 
 def _result() -> training.TrainingResult:

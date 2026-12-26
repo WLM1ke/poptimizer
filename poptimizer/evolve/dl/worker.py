@@ -12,6 +12,7 @@ import torch
 import tqdm
 from pydantic import BaseModel
 from torch import optim
+from torch.utils.data import ConcatDataset
 
 from poptimizer.adapters import logger
 from poptimizer.core import consts, errors
@@ -77,7 +78,7 @@ def _get_device() -> Literal["cpu", "cuda", "mps"]:
 def _set_tqdm_thread_lock() -> None:
     # tqdm's default write lock is a multiprocessing semaphore created at the first bar; a spawn
     # worker never shares it, and a terminated worker leaves it registered as a leaked resource.
-    tqdm.tqdm.set_lock(threading.RLock())  # pyright: ignore[reportUnknownMemberType]
+    tqdm.tqdm.set_lock(threading.RLock())
 
 
 def train_worker(
@@ -155,7 +156,7 @@ class _TrainingRun:
             three_phase=scheduler.three_phase,
         )
 
-        self._log_net_stats(net, scheduler.epochs, len(train_dl.dataset))  # pyright: ignore[reportArgumentType]
+        self._log_net_stats(net, scheduler.epochs, len(cast("ConcatDataset[datasets.TrainBatch]", train_dl.dataset)))
 
         avg_llh = RunningMean(steps_per_epoch)
         net.train()
@@ -178,8 +179,8 @@ class _TrainingRun:
                     batch.emb_seq_feat.to(self._device),
                     batch.labels.to(self._device),
                 )
-                loss.backward()  # pyright: ignore[reportUnknownMemberType]
-                opt.step()  # pyright: ignore[reportUnknownMemberType]
+                loss.backward()
+                opt.step()
                 sch.step()
 
                 avg_llh.append(-loss.item())

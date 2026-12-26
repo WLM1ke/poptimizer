@@ -112,7 +112,7 @@ description = "Lint"
 run = [
     "uv run ruff check {{ vars.APP }} --unsafe-fixes --exit-non-zero-on-fix",
     "uv run ruff format {{ vars.APP }} --check",
-    "uv run basedpyright",
+    "uv run ty check",
 ]
 
 [tasks.test]

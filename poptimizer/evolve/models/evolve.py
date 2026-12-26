@@ -16,6 +16,7 @@ from scipy import stats
 from poptimizer.core import consts, domain, fsm
 from poptimizer.evolve.dl import datasets
 from poptimizer.evolve.models import genetics, genotype
+from poptimizer.evolve.models.genotype import Genotype
 from poptimizer.portfolio.models import portfolio
 
 _INITIAL_MINIMAL_RETURNS_DAYS: Final = datasets.Days(
@@ -79,7 +80,7 @@ class Model(domain.Entity):
         )
 
     @cached_property
-    def genotype(self) -> genotype.Genotype:
+    def genotype(self) -> Genotype:
         return genotype.Genotype.model_validate(self.genes)
 
     @property

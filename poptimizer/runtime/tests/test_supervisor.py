@@ -9,8 +9,8 @@ from poptimizer.runtime import supervisor, uow
 from poptimizer.runtime.runner import Step
 from poptimizer.runtime.supervisor import Runner
 
-_until_publication = supervisor._until_publication  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
-_sleep_until_publication = supervisor._sleep_until_publication  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
+_until_publication = supervisor._until_publication  # noqa: SLF001
+_sleep_until_publication = supervisor._sleep_until_publication  # noqa: SLF001
 
 
 class ScriptedProbe:
