@@ -10,8 +10,8 @@ from poptimizer.data.features import indexes as indexes_features
 from poptimizer.data.features import quotes as quotes_features
 from poptimizer.data.features import securities as securities_features
 from poptimizer.data.moex import index, quotes, securities
-from poptimizer.data.state import DataState
-from poptimizer.day.calendar import last_finished_day
+from poptimizer.day.probe import last_finished_day
+from poptimizer.day.state import DataState
 from poptimizer.portfolio.events import PortfolioRevalued
 
 
