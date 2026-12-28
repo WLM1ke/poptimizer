@@ -4,7 +4,7 @@ from typing import Annotated, Final, Protocol
 
 from pydantic import AfterValidator, Field
 
-from poptimizer.core import domain, errors, fsm
+from poptimizer.core import domain, errors
 
 _MAX_INDEX_LAG: Final = timedelta(days=7)
 RVI: Final = domain.Ticker("RVI")
@@ -75,23 +75,32 @@ class Client(Protocol):
     ) -> list[Row]: ...
 
 
+class Repo(Protocol):
+    async def get[E: domain.Entity](self, t_entity: type[E], uid: domain.UID | None = None, /) -> E: ...
+    async def get_for_update[E: domain.Entity](self, t_entity: type[E], uid: domain.UID | None = None, /) -> E: ...
+
+
 async def update(
-    ctx: fsm.Ctx,
+    repo: Repo,
     moex_client: Client,
     update_day: domain.Day,
+    *,
+    warn: errors.Warner,
 ) -> None:
     async with asyncio.TaskGroup() as tg:
         for ticker in INDEXES:
-            tg.create_task(_update_one(ctx, moex_client, ticker, update_day))
+            tg.create_task(_update_one(repo, moex_client, ticker, update_day, warn=warn))
 
 
 async def _update_one(
-    ctx: fsm.Ctx,
+    repo: Repo,
     moex_client: Client,
     ticker: domain.Ticker,
     update_day: domain.Day,
+    *,
+    warn: errors.Warner,
 ) -> None:
-    table = await ctx.get_for_update(Index, domain.UID(ticker))
+    table = await repo.get_for_update(Index, domain.UID(ticker))
 
     start_day = table.last_row_date()
     rows = await moex_client.get_index(ticker, start_day, update_day)
@@ -104,4 +113,4 @@ async def _update_one(
 
     last_date = table.last_row_date()
     if last_date is not None and (update_day - last_date) > _MAX_INDEX_LAG:
-        ctx.warning("Index %s last value is too old - %s", ticker, last_date)
+        warn.warning("Index %s last value is too old - %s", ticker, last_date)

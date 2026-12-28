@@ -4,7 +4,7 @@ from typing import Annotated, Protocol
 
 from pydantic import AfterValidator, Field
 
-from poptimizer.core import consts, domain, errors, fsm
+from poptimizer.core import consts, domain, errors
 from poptimizer.data.moex import securities
 
 
@@ -53,8 +53,13 @@ class Client(Protocol):
     ) -> list[Row]: ...
 
 
+class Repo(Protocol):
+    async def get[E: domain.Entity](self, t_entity: type[E], uid: domain.UID | None = None, /) -> E: ...
+    async def get_for_update[E: domain.Entity](self, t_entity: type[E], uid: domain.UID | None = None, /) -> E: ...
+
+
 async def update(
-    ctx: fsm.Ctx,
+    repo: Repo,
     moex_client: Client,
     update_day: domain.Day,
     sec_task: asyncio.Task[securities.Securities],
@@ -64,19 +69,19 @@ async def update(
 
     async with asyncio.TaskGroup() as tg:
         for sec in sec_table.df:
-            tg.create_task(_update_one(ctx, moex_client, sec.ticker, update_day, trading_days))
+            tg.create_task(_update_one(repo, moex_client, sec.ticker, update_day, trading_days))
 
     return sorted(trading_days)
 
 
 async def _update_one(
-    ctx: fsm.Ctx,
+    repo: Repo,
     moex_client: Client,
     ticker: domain.Ticker,
     update_day: domain.Day,
     trading_days: set[domain.Day],
 ) -> None:
-    table = await ctx.get_for_update(Quotes, domain.UID(ticker))
+    table = await repo.get_for_update(Quotes, domain.UID(ticker))
 
     start_day = table.last_row_date() or consts.START_DAY
     rows = await moex_client.get_quotes(ticker, start_day, update_day)

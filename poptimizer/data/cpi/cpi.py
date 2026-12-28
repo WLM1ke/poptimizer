@@ -3,7 +3,7 @@ from typing import Annotated, Final, Protocol
 
 from pydantic import AfterValidator, Field, field_validator
 
-from poptimizer.core import domain, errors, fsm
+from poptimizer.core import domain, errors
 
 _MINIMUM_MONTHLY_CPI: Final = 0.99
 
@@ -34,10 +34,15 @@ class Client(Protocol):
     async def get_cpi(self) -> list[Row]: ...
 
 
-async def update(ctx: fsm.Ctx, web_client: Client) -> None:
-    table = await ctx.get_for_update(CPI)
+class Repo(Protocol):
+    async def get[E: domain.Entity](self, t_entity: type[E], uid: domain.UID | None = None, /) -> E: ...
+    async def get_for_update[E: domain.Entity](self, t_entity: type[E], uid: domain.UID | None = None, /) -> E: ...
 
-    async with errors.suppress_poptimizer(ctx, "can't get CPI"):
+
+async def update(repo: Repo, web_client: Client, *, warn: errors.Warner) -> None:
+    table = await repo.get_for_update(CPI)
+
+    async with errors.suppress_poptimizer(warn, "can't get CPI"):
         row = await web_client.get_cpi()
 
         table.update(row)

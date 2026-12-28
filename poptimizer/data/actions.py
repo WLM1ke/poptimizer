@@ -72,8 +72,8 @@ class UpdateQuotesAction:
 
         async with asyncio.TaskGroup() as tg:
             state_task = tg.create_task(ctx.get_for_update(DataState))
-            tg.create_task(index.update(ctx, self._data_client, last_day))
-            tg.create_task(cpi.update(ctx, self._data_client))
+            tg.create_task(index.update(ctx, self._data_client, last_day, warn=ctx))
+            tg.create_task(cpi.update(ctx, self._data_client, warn=ctx))
             sec_task = tg.create_task(securities.update(ctx, self._data_client))
             tg.create_task(processed.update(ctx, sec_task))
             trading_days = await quotes.update(ctx, self._data_client, last_day, sec_task)

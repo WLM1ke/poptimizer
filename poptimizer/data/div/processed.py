@@ -1,10 +1,10 @@
 import asyncio
 from collections.abc import Iterator
-from typing import Annotated
+from typing import Annotated, Protocol
 
 from pydantic import AfterValidator, Field, PositiveFloat
 
-from poptimizer.core import consts, domain, fsm
+from poptimizer.core import consts, domain
 from poptimizer.data.div import raw
 from poptimizer.data.moex import securities
 
@@ -25,18 +25,23 @@ class Dividends(domain.Entity):
         self.df = rows
 
 
+class Repo(Protocol):
+    async def get[E: domain.Entity](self, t_entity: type[E], uid: domain.UID | None = None, /) -> E: ...
+    async def get_for_update[E: domain.Entity](self, t_entity: type[E], uid: domain.UID | None = None, /) -> E: ...
+
+
 async def update(
-    ctx: fsm.Ctx,
+    repo: Repo,
     sec_task: asyncio.Task[securities.Securities],
 ) -> None:
     async with asyncio.TaskGroup() as tg:
         for sec in (await sec_task).df:
-            tg.create_task(_update_one(ctx, domain.UID(sec.ticker)))
+            tg.create_task(_update_one(repo, domain.UID(sec.ticker)))
 
 
-async def _update_one(ctx: fsm.Ctx, ticker: domain.UID) -> None:
-    div_table = await ctx.get_for_update(Dividends, ticker)
-    raw_table = await ctx.get(raw.DivRaw, ticker)
+async def _update_one(repo: Repo, ticker: domain.UID) -> None:
+    div_table = await repo.get_for_update(Dividends, ticker)
+    raw_table = await repo.get(raw.DivRaw, ticker)
 
     rows = list(_prepare_rows(raw_table.df))
 
